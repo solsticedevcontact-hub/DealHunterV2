@@ -1,0 +1,923 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>صايد الفرصة</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%233B2FE0'/%3E%3Ccircle cx='32' cy='32' r='15' fill='none' stroke='%23FFD60A' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#F4F3FB;--surface:#fff;--surface2:#ECEAF8;--ink:#16123F;--muted:#5C5A84;--line:#DAD7EE;--bd:#16123F;
+  --brand:#3B2FE0;--on-brand:#fff;--sun:#FFD60A;--on-sun:#16123F;--coral:#E63B22;--mint:#0A7A4B;--mint-bg:#DDF5E9;--amber:#8A4B00;--amber-bg:#FFF0CF;
+  --hard:#16123F;--bar:#3B2FE0;--bar-ink:#fff;
+  --font:"Segoe UI","Noto Sans Arabic",Tahoma,system-ui,sans-serif;--num:Bahnschrift,"Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root[data-theme="auto"]{
+  --bg:#0E0C29;--surface:#181545;--surface2:#221E5C;--ink:#EEECFF;--muted:#A09EDA;--line:#2D2A6E;--bd:#5B54D6;
+  --brand:#6A5BFF;--coral:#FF6A52;--mint:#5BE3A4;--mint-bg:#0F3A2E;--amber:#FFC46B;--amber-bg:#3D2C0A;--hard:#05041A;--bar:#181545;
+}}
+:root[data-theme="dark"]{
+  --bg:#0E0C29;--surface:#181545;--surface2:#221E5C;--ink:#EEECFF;--muted:#A09EDA;--line:#2D2A6E;--bd:#5B54D6;
+  --brand:#6A5BFF;--coral:#FF6A52;--mint:#5BE3A4;--mint-bg:#0F3A2E;--amber:#FFC46B;--amber-bg:#3D2C0A;--hard:#05041A;--bar:#181545;
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--font);display:flex;flex-direction:column;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+a{color:var(--brand)}
+.num{font-family:var(--num);font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;display:inline-block}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+svg.i{flex:none;vertical-align:middle}
+
+/* ---------- top bar ---------- */
+.bar{display:flex;align-items:center;gap:18px;padding:0 24px;height:60px;background:var(--bar);color:var(--bar-ink);flex:none;border-bottom:3px solid var(--sun)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;white-space:nowrap}
+.brand svg{width:34px;height:34px}
+.tabs{display:flex;gap:2px;height:100%;align-items:stretch;min-width:0;overflow-x:auto;scrollbar-width:none}
+.tab{display:flex;align-items:center;gap:8px;padding:0 13px;color:#fff;opacity:.72;font-weight:600;position:relative;white-space:nowrap}
+.tab:hover{opacity:1}
+.tab[aria-current=page]{opacity:1;font-weight:800}
+.tab[aria-current=page]::after{content:"";position:absolute;inset-inline:10px;bottom:-3px;height:3px;background:var(--sun)}
+.tab .cnt{background:var(--sun);color:var(--on-sun);border-radius:99px;font:700 12px/1 var(--num);padding:3px 7px}
+.tools{margin-inline-start:auto;display:flex;align-items:center;gap:8px}
+.search{position:relative}
+.search input[type=text]{width:210px;background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.3);border-radius:9px;padding:7px 34px 7px 10px;color:#fff;outline:0}
+.search input[type=text]::placeholder{color:rgba(255,255,255,.65)}
+.search input[type=text]:focus{background:rgba(255,255,255,.22);border-color:var(--sun)}
+.search svg{position:absolute;right:9px;top:9px;color:#fff;opacity:.8;pointer-events:none}
+.tbtn{display:grid;place-items:center;width:36px;height:36px;border-radius:9px;color:#fff;border:1.5px solid rgba(255,255,255,.3)}
+.tbtn:hover{background:rgba(255,255,255,.18)}
+
+/* ---------- page ---------- */
+#view{flex:1;overflow:auto;padding:26px 24px 70px}
+.page{max-width:1240px;margin-inline:auto}
+.sec{margin-top:38px}
+.sec:first-child{margin-top:0}
+.sec-h{display:flex;align-items:baseline;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.sec-h h2{font-size:22px;font-weight:800;line-height:1.2}
+.sec-h small{color:var(--muted)}
+.sec-h .end{margin-inline-start:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:20px}
+.cols{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);gap:22px;align-items:start}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:20px;align-items:start}
+.muted{color:var(--muted)}
+
+/* ---------- buttons / controls ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:8px 15px;border-radius:9px;border:2px solid var(--bd);background:var(--surface);font-weight:700;white-space:nowrap;transition:transform .08s,box-shadow .08s}
+.btn:hover{background:var(--surface2)}
+.btn.pri{background:var(--sun);color:var(--on-sun);border-color:var(--hard);box-shadow:3px 3px 0 var(--hard)}
+.btn.pri:hover{background:var(--sun);filter:brightness(1.05)}
+.btn.pri:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--hard)}
+.btn.brand{background:var(--brand);color:var(--on-brand);border-color:var(--hard)}
+.btn.brand:hover{background:var(--brand);filter:brightness(1.1)}
+.btn.sm{padding:5px 11px;font-size:13.5px;border-radius:8px;border-width:1.5px}
+.btn.quiet{border-color:transparent;background:none;color:var(--brand)}
+.btn.danger{color:var(--coral);border-color:var(--coral)}
+.btn.ic{padding:6px;width:34px;height:34px;border-width:1.5px;border-color:var(--line)}
+.btn.ic:hover{border-color:var(--brand);color:var(--brand)}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.chip{padding:5px 14px;border-radius:99px;border:1.5px solid var(--line);background:var(--surface);color:var(--muted);font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:7px}
+.chip:hover{border-color:var(--brand);color:var(--ink)}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.toolbar{display:flex;gap:14px 18px;flex-wrap:wrap;align-items:center;padding:12px 16px;border:1.5px solid var(--line);border-radius:8px;background:var(--surface);margin-bottom:18px}
+.toolbar label{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:14px}
+select,input[type=text],input[type=number],input[type=password],input[type=time],input[type=url],textarea{background:var(--surface);border:1.5px solid var(--line);border-radius:8px;padding:7px 10px;outline:0;color:var(--ink)}
+select:focus,input:focus,textarea:focus{border-color:var(--brand)}
+textarea{width:100%;min-height:130px;resize:vertical;line-height:1.6}
+input[type=checkbox]{accent-color:var(--brand);width:17px;height:17px}
+.seg{display:inline-flex;border:1.5px solid var(--bd);border-radius:9px;overflow:hidden}
+.seg button{padding:6px 15px;font-weight:600;color:var(--muted)}
+.seg button+button{border-inline-start:1.5px solid var(--bd)}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.tog{position:relative;width:44px;height:25px;flex:none}
+.tog input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer;z-index:2}
+.tog i{position:absolute;inset:0;border-radius:99px;background:var(--line);transition:.15s}
+.tog i::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:19px;height:19px;border-radius:50%;background:#fff;transition:.15s}
+.tog input:checked+i{background:var(--brand)}
+.tog input:checked+i::after{inset-inline-start:22px}
+.field{display:flex;flex-direction:column;gap:4px}
+.field small{color:var(--muted);font-size:13px}
+.form{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin:12px 0}
+
+/* ---------- panels ---------- */
+.panel{border:1.5px solid var(--line);border-radius:8px;background:var(--surface);padding:20px 22px}
+.panel+.panel{margin-top:20px}
+.panel h3{font-size:18px;font-weight:800;margin-bottom:4px}
+.panel .sub{color:var(--muted);font-size:14px;margin-bottom:14px;max-width:62ch}
+.line{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:11px 0;border-top:1px solid var(--line)}
+.line:first-of-type{border-top:0}
+.line small{display:block;color:var(--muted);font-size:13px}
+.note{display:flex;gap:10px;align-items:flex-start;padding:11px 14px;border-radius:8px;background:var(--amber-bg);color:var(--amber);font-size:14px;margin-top:14px}
+.note svg{margin-top:3px}
+.empty{padding:44px 20px;border:2px dashed var(--line);border-radius:12px;text-align:center;color:var(--muted)}
+.empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:6px}
+.empty .btn{margin-top:14px}
+
+/* ---------- badges ---------- */
+.badge{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:6px;font-size:13px;font-weight:700;background:var(--surface2);color:var(--ink)}
+.badge .sd{width:9px;height:9px;border-radius:50%}
+.badge.own{background:var(--line);color:var(--muted)}
+.stamp{display:inline-block;background:var(--coral);color:#fff;font:800 17px/1 var(--num);padding:6px 9px;border-radius:5px;transform:rotate(-4deg);direction:ltr}
+.stamp.free{background:var(--sun);color:var(--on-sun);font-family:var(--font);font-size:15px}
+.verdict{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 12px;border-radius:6px;font-weight:700;font-size:13.5px}
+.verdict.buy{background:var(--mint-bg);color:var(--mint)}
+.verdict.ok{background:var(--surface2);color:var(--ink)}
+.verdict.wait{background:var(--amber-bg);color:var(--amber)}
+.fit-great{color:var(--mint)}.fit-ok{color:var(--amber)}.fit-no{color:var(--coral)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--muted);display:inline-block}
+.dot.ok{background:#1DB874}.dot.bad{background:var(--coral)}.dot.spin{background:var(--sun);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.35}}
+
+/* ---------- hero ticket ---------- */
+.hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);border:2.5px solid var(--hard);border-radius:16px;background:var(--surface);box-shadow:8px 8px 0 var(--hard);overflow:hidden;animation:print .55s cubic-bezier(.2,.8,.2,1) both}
+@keyframes print{from{opacity:0;transform:translateY(-14px);clip-path:inset(0 0 100% 0)}to{opacity:1;transform:none;clip-path:inset(0)}}
+.hero .art{position:relative;min-height:300px;background:var(--surface2) center/cover}
+.hero .art::after{content:"";position:absolute;inset-block:0;inset-inline-end:0;width:0;border-inline-end:3px dashed var(--hard)}
+.hero .art .no{position:absolute;inset:0;display:grid;place-items:center;color:var(--line)}
+.hero .body{padding:26px 28px;display:flex;flex-direction:column;gap:14px}
+.hero h1{font-size:34px;line-height:1.2;font-weight:800}
+.hero .meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.clock{display:flex;gap:8px;direction:ltr}
+.clock div{min-width:70px;text-align:center;padding:8px 6px 6px;border-radius:8px;background:var(--ink);color:var(--bg)}
+.clock b{display:block;font:700 40px/1 var(--num);font-variant-numeric:tabular-nums}
+.clock small{font-size:12px;opacity:.75}
+.clock.hot div{background:var(--coral);color:#fff}
+.clock.soon div{background:var(--sun);color:var(--on-sun)}
+.acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.notch{position:absolute;width:26px;height:26px;border-radius:50%;background:var(--bg);border:2.5px solid var(--hard);inset-block-start:calc(50% - 13px)}
+
+/* ---------- timeline ---------- */
+.tl .track{position:relative;height:44px;margin:6px 6px 2px;border-bottom:2px solid var(--ink)}
+.tl .track i{position:absolute;bottom:-7px;width:3px;height:14px;background:var(--line)}
+.tl .track em{position:absolute;bottom:-1px;font:600 11px/1 var(--num);color:var(--muted);transform:translate(-50%,16px)}
+.tl .mk{position:absolute;bottom:-6px;width:14px;height:14px;border-radius:50%;border:2.5px solid var(--bd);background:var(--brand);transform:translateX(-50%);z-index:2}
+.tl .mk.hot{background:var(--coral)}.tl .mk.soon{background:var(--sun)}.tl .mk.up{background:var(--surface);border-style:dashed}
+.tl ul{list-style:none;padding:0;margin-top:30px}
+.tl li{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.tl li:first-child{border-top:0}
+.tl li span.t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tl li .cd{font:600 13.5px var(--num);color:var(--muted)}
+
+/* ---------- ticket (free) ---------- */
+.ticket{position:relative;display:flex;flex-direction:column;border:2px solid var(--bd);border-radius:14px;background:var(--surface);overflow:hidden}
+.ticket.done{opacity:.55}
+.ticket .img{position:relative;aspect-ratio:460/215;background:var(--surface2) center/cover;display:grid;place-items:center;color:var(--line)}
+.ticket .img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ticket .img .tag{position:absolute;inset-block-start:10px;inset-inline-start:10px;display:flex;gap:6px}
+.ticket .perf{position:relative;border-top:2px dashed var(--bd);margin:0}
+.ticket .perf::before,.ticket .perf::after{content:"";position:absolute;top:-11px;width:20px;height:20px;border-radius:50%;background:var(--bg);border:2px solid var(--bd)}
+.ticket .perf::before{inset-inline-start:-12px}.ticket .perf::after{inset-inline-end:-12px}
+.ticket .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px;flex:1}
+.ticket h3{font-size:17px;line-height:1.35;font-weight:800;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.7em}
+.ticket .cdbig{font:700 22px var(--num);color:var(--coral)}
+.ticket .cdbig.calm{color:var(--ink)}
+
+/* ---------- deal rows ---------- */
+.deals{border:1.5px solid var(--line);border-radius:8px;background:var(--surface);overflow:hidden}
+.deal{display:grid;grid-template-columns:104px minmax(0,1fr) auto auto auto;gap:6px 18px;align-items:center;padding:12px 16px;border-top:1px solid var(--line)}
+.deal:first-child{border-top:0}
+.deal.done{opacity:.5}
+.deal .th{width:104px;height:49px;border-radius:6px;background:var(--surface2) center/cover;object-fit:cover;display:block}
+.deal h3{font-size:16px;font-weight:700;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.deal .sub{display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:13.5px;margin-top:3px}
+.deal .why{font-size:13px;color:var(--muted)}
+.deal .px{display:flex;align-items:center;gap:12px;justify-content:flex-end}
+.deal .px b{font:800 22px var(--num)}
+.deal .px s{color:var(--muted);font:14px var(--num)}
+.deal .px .egp{display:block;font-size:12px;color:var(--muted);font-family:var(--font)}
+.deal .vd{min-width:104px}
+.deal .ax{display:flex;gap:6px}
+
+/* ---------- misc blocks ---------- */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:0;border:1.5px solid var(--line);border-radius:8px;background:var(--surface);overflow:hidden}
+.stats div{padding:14px 18px;border-inline-start:1px solid var(--line)}
+.stats div:first-child{border-inline-start:0}
+.stats small{color:var(--muted);display:block}
+.stats b{display:block;font:800 26px/1.2 var(--num);direction:ltr;text-align:right}
+.health{display:flex;flex-wrap:wrap;gap:8px}
+.hp{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border:1.5px solid var(--line);border-radius:99px;font-size:13.5px;background:var(--surface)}
+.checklist{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:26px}
+.todo{display:flex;align-items:center;gap:12px;padding:10px 14px;border:2px solid var(--bd);border-radius:10px;background:var(--surface);flex:1;min-width:260px}
+.todo span{flex:1;font-size:14.5px}
+.bars{display:flex;align-items:flex-end;gap:16px;height:150px;padding-top:10px}
+.bars .c{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;justify-content:flex-end;height:100%}
+.bars .st{display:flex;gap:4px;align-items:flex-end;height:112px}
+.bars .b{width:22px;border-radius:4px 4px 0 0;min-height:3px}
+.rank{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.rank:first-of-type{border-top:0}
+.rank .n{width:26px;height:26px;border-radius:6px;background:var(--surface2);display:grid;place-items:center;font:700 13px var(--num);color:var(--muted)}
+.rank .bar{height:5px;border-radius:5px;background:var(--brand);margin-top:4px}
+.spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:14px}
+.spec div{padding:10px 14px;border:1.5px solid var(--line);border-radius:8px}
+.spec small{display:block;color:var(--muted)}
+.meter{height:8px;border-radius:8px;background:var(--surface2);overflow:hidden}.meter i{display:block;height:100%;background:var(--brand)}
+.wrow{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:10px 14px;border:1.5px solid var(--line);border-radius:8px;background:var(--surface);margin-bottom:10px}
+.wrow .th{width:92px;height:43px;border-radius:6px;background:var(--surface2);object-fit:cover}
+.wrow .t{flex:1;min-width:190px}
+.sugg{position:absolute;z-index:20;top:100%;inset-inline:0;background:var(--surface);border:1.5px solid var(--bd);border-radius:8px;margin-top:4px;max-height:300px;overflow:auto}
+.sugg button{display:flex;gap:10px;align-items:center;width:100%;padding:8px 12px;text-align:start}
+.sugg button:hover{background:var(--surface2)}
+.sugg img{width:64px;height:30px;object-fit:cover;border-radius:5px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:start;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600;position:sticky;top:0;background:var(--surface)}
+.feedrow{display:flex;gap:12px;padding:9px 0;border-top:1px solid var(--line);align-items:baseline}
+.feedrow:first-child{border-top:0}
+.feedrow a{flex:1;min-width:0}
+.storegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.storegrid label{display:flex;align-items:center;gap:9px;padding:8px 12px;border:1.5px solid var(--line);border-radius:8px;font-weight:600}
+.storegrid label.on{border-color:var(--brand);background:var(--surface2)}
+.storegrid small{margin-inline-start:auto;color:var(--muted);font-weight:400;font-size:12px}
+.skel{height:230px;border-radius:12px;background:linear-gradient(90deg,var(--surface),var(--surface2),var(--surface));background-size:200% 100%;animation:sh 1.2s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+#toasts{position:fixed;bottom:18px;inset-inline-start:18px;display:flex;flex-direction:column;gap:8px;z-index:99}
+.toast{background:var(--ink);color:var(--bg);border-radius:9px;padding:10px 16px;font-weight:600;border-inline-start:6px solid var(--sun);animation:tin .2s}
+.toast.bad{border-inline-start-color:var(--coral)}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}}
+.modal{position:fixed;inset:0;background:rgba(10,8,40,.6);display:grid;place-items:center;z-index:90;padding:20px}
+.modal>div{background:var(--surface);border:2.5px solid var(--hard);box-shadow:6px 6px 0 var(--hard);border-radius:14px;padding:22px;max-width:min(680px,100%);max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:14px}
+.modal img.pv{width:100%;border-radius:8px}
+pre.log{background:var(--surface2);border-radius:8px;padding:12px;max-height:50vh;overflow:auto;font-size:12px;direction:ltr;text-align:left;white-space:pre-wrap}
+svg.spark{width:100%;height:auto;min-width:420px}
+
+@media (max-width:1180px){.tab span.l{display:none}.tab{padding:0 11px}.search input{width:150px}}
+@media (max-width:980px){.cols,.hero{grid-template-columns:1fr}.hero .art{min-height:210px}.hero .art::after{display:none}.deal{grid-template-columns:84px minmax(0,1fr) auto}.deal .vd,.deal .ax{grid-column:2/4}.deal .th{width:84px;height:40px}}
+@media (max-width:720px){.bar{padding:0 12px;gap:10px}.brand b{display:none}.search{display:none}#view{padding:18px 14px 70px}.hero h1{font-size:26px}.clock div{min-width:58px}.clock b{font-size:30px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="brand">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#16123F"/><circle cx="32" cy="32" r="17" fill="none" stroke="#FFD60A" stroke-width="5"/><circle cx="32" cy="32" r="5" fill="#fff"/><path d="M32 6v13M32 45v13M6 32h13M45 32h13" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>
+    <b>صايد الفرصة</b>
+  </div>
+  <nav class="tabs" id="nav" aria-label="الأقسام"></nav>
+  <div class="tools">
+    <div class="search"><input id="q" type="text" placeholder="ابحث عن لعبة  ( / )" autocomplete="off" aria-label="بحث"></div>
+    <button class="tbtn" id="checkBtn" title="افحص دلوقتي" aria-label="افحص دلوقتي"></button>
+    <button class="tbtn" id="themeBtn" title="تغيير المظهر" aria-label="تغيير المظهر"></button>
+    <button class="tbtn" id="setBtn" title="الإعدادات" aria-label="الإعدادات"></button>
+  </div>
+</header>
+<div id="view"></div>
+<div id="toasts" aria-live="polite"></div>
+<script>
+"use strict";
+/* ============ أساسيات ============ */
+const P = new URLSearchParams(location.search);
+const TOKEN = P.get("t") || sessionStorage.getItem("dh_t") || "";
+sessionStorage.setItem("dh_t", TOKEN);
+const $ = (s, r) => (r || document).querySelector(s);
+function h(tag, props, ...kids){
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})){
+    if (v == null || v === false) continue;
+    if (k === "class") e.className = v;
+    else if (k === "style") e.style.cssText = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (k === "value") e.value = v;
+    else e.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat(Infinity)){ if (c == null || c === false) continue; e.append(c instanceof Node ? c : document.createTextNode(String(c))); }
+  return e;
+}
+async function api(path, body){
+  const opt = {headers: {"X-Token": TOKEN}};
+  if (body !== undefined){ opt.method = "POST"; opt.headers["Content-Type"] = "application/json"; opt.body = JSON.stringify(body); }
+  const r = await fetch("/api/" + path, opt);
+  let j = {}; try { j = await r.json(); } catch (_) {}
+  if (!r.ok) throw new Error(j.error || ("خطأ " + r.status));
+  return j;
+}
+function toast(msg, bad){ const t = h("div", {class: "toast" + (bad ? " bad" : "")}, msg); $("#toasts").append(t); setTimeout(() => t.remove(), 4200); }
+const fail = e => toast(e.message, true);
+
+/* ---- أيقونات (SVG بسيطة، من غير مكتبات) ---- */
+const IC = {
+  radar: "M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18Z M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8Z M12 12L18.5 5.5",
+  ticket: "M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4Z M14 6v2 M14 11v2 M14 16v2",
+  tag: "M3 3h8l10 10-8 8L3 11Z M7.5 7.5h.01",
+  star: "M12 3l2.8 5.9 6.2.9-4.5 4.4 1.1 6.3L12 17.5 6.4 20.5l1.1-6.3L3 9.8l6.2-.9Z",
+  monitor: "M3 5a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z M8 20h8 M12 16v4",
+  chart: "M3 3v18h18 M7 15l4-4 3 3 6-7",
+  layers: "M12 3l9 5-9 5-9-5Z M3 13l9 5 9-5",
+  user: "M12 12a4 4 0 1 0 0-8a4 4 0 0 0 0 8Z M4 21a8 8 0 0 1 16 0",
+  sliders: "M4 6h9 M17 6h3 M4 12h3 M11 12h9 M4 18h11 M19 18h1 M15 4v4 M7 10v4 M17 16v4",
+  search: "M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14Z M16 16l5 5",
+  refresh: "M20 11a8 8 0 1 0-2.3 5.7 M20 4v7h-7",
+  sun: "M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8Z M12 2v2 M12 20v2 M2 12h2 M20 12h2 M5 5l1.5 1.5 M17.5 17.5L19 19 M5 19l1.5-1.5 M17.5 6.5L19 5",
+  moon: "M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z",
+  check: "M5 12.5l4.5 4.5L19 7",
+  ext: "M14 4h6v6 M20 4l-9 9 M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5",
+  cart: "M3 4h2l2.4 11h10.2l2-8H6.2 M9 19.5h.01 M17 19.5h.01",
+  bell: "M6 16v-5a6 6 0 0 1 12 0v5l2 2H4Z M10 21h4",
+  x: "M6 6l12 12 M18 6L6 18",
+  clock: "M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18Z M12 7v5l3 2",
+  plus: "M12 5v14 M5 12h14",
+  trash: "M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13",
+  share: "M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7 M12 3v12 M8 7l4-4 4 4",
+  gift: "M3 9h18v4H3Z M5 13v7h14v-7 M12 9v11 M12 9C9 9 8 5 10 4s2 5 2 5Z M12 9c3 0 4-4 2-5s-2 5-2 5Z",
+  info: "M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18Z M12 11v5 M12 8h.01",
+  game: "M6 8h12a4 4 0 0 1 4 4v1a3 3 0 0 1-5.4 1.8L15 13H9l-1.6 1.8A3 3 0 0 1 2 13v-1a4 4 0 0 1 4-4Z M8 10v3 M6.5 11.5h3 M16 11h.01 M18 12.5h.01"
+};
+const NS = "http://www.w3.org/2000/svg";
+function ico(name, size){
+  const s = document.createElementNS(NS, "svg");
+  for (const [k, v] of Object.entries({viewBox: "0 0 24 24", width: size || 20, height: size || 20, fill: "none", stroke: "currentColor", "stroke-width": 2,
+    "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true", class: "i"})) s.setAttribute(k, v);
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", IC[name] || ""); s.append(p);
+  return s;
+}
+
+/* ---- تنسيقات ---- */
+const money = n => "$" + (Number(n) || 0).toFixed(2);
+const num = t => h("span", {class: "num"}, t);
+const egp = n => { const r = S && S.settings.egp_rate; return r > 0 ? "≈ " + Math.round(n * r).toLocaleString("en-US") + " ج.م" : ""; };
+const safeImg = u => (typeof u === "string" && /^https:\/\//.test(u)) ? u : null;
+const unit = (n, one, two, few, many) => n === 1 ? one : n === 2 ? two : (n >= 3 && n <= 10) ? n + " " + few : n + " " + many;
+const U = {d: ["يوم", "يومين", "أيام", "يوم"], h: ["ساعة", "ساعتين", "ساعات", "ساعة"], m: ["دقيقة", "دقيقتين", "دقايق", "دقيقة"]};
+const un = (n, k) => unit(n, ...U[k]);
+function parts(end){
+  const t = Math.floor(end - Date.now() / 1000), s = Math.max(0, t);
+  return {t, d: Math.floor(s / 86400), h: Math.floor(s % 86400 / 3600), m: Math.floor(s % 3600 / 60), s: s % 60};
+}
+function left(end){
+  const p = parts(end); if (p.t <= 0) return "العرض خلص";
+  const a = []; if (p.d) a.push(un(p.d, "d")); if (p.h) a.push(un(p.h, "h")); if (p.m && !p.d) a.push(un(p.m, "m"));
+  return "فاضل " + (a.join(" و") || "أقل من دقيقة");
+}
+function ago(ts){
+  if (!ts) return "لسه";
+  const s = Math.floor(Date.now() / 1000 - ts); if (s < 90) return "من شوية";
+  const m = Math.floor(s / 60); if (m < 60) return "من " + un(m, "m");
+  const hr = Math.floor(m / 60); if (hr < 24) return "من " + un(hr, "h");
+  return "من " + un(Math.floor(hr / 24), "d");
+}
+function inn(ts){
+  const m = Math.ceil(Math.max(0, ts - Date.now() / 1000) / 60);
+  return m <= 1 ? "كمان شوية" : m < 60 ? "بعد " + un(m, "m") : m < 2880 ? "بعد " + un(Math.round(m / 60), "h") : "بعد " + un(Math.round(m / 1440), "d");
+}
+const bytes = n => n < 1024 ? n + " B" : n < 1048576 ? (n / 1024).toFixed(0) + " KB" : (n / 1048576).toFixed(1) + " MB";
+const urgency = t => t <= 6 * 3600 ? "hot" : t <= 24 * 3600 ? "soon" : "";
+const COLORS = {Steam: "#66c0f4", Epic: "#111", GOG: "#8a4fff", Humble: "#e04646", Fanatical: "#ff9b3d", GMG: "#1db874", "itch.io": "#fa5c5c",
+  "Prime Gaming": "#00a8e1", Ubisoft: "#3b82f6", "EA/Origin": "#ff4747", GamersGate: "#f59e0b", Gamesplanet: "#14b8a6", Blizzard: "#00aeff", Amazon: "#ff9900"};
+const storeBadge = s => h("span", {class: "badge"}, h("i", {class: "sd", style: "background:" + (COLORS[s] || "#8a94ab")}), s);
+const openUrl = url => api("open", {url}).catch(fail);
+
+/* ============ الحالة ============ */
+let S = null, page = "home", Q = "", dirty = false, busy = false;
+const F = {free: "all", hideOwnedFree: true, store: "all", min: 50, max: "", sort: "savings", low: false, hideOwned: true, limit: 20, vd: "all",
+  hist: {kind: "all", store: "", q: ""}, canrun: false, pcLv: "run", loot: false};
+const PAGES = [["home", "radar", "الرادار"], ["free", "ticket", "ببلاش"], ["deals", "tag", "الخصومات"], ["wish", "star", "الأمنيات"],
+  ["pc", "monitor", "جهازي"], ["hist", "chart", "السجل"], ["src", "layers", "المصادر"], ["acc", "user", "الحسابات"]];
+const match = t => !Q || (t || "").toLowerCase().includes(Q);
+const isTodo = g => !g.owned && !(S.claimed || []).includes(g.key);
+
+async function refresh(force){
+  if (busy) return; busy = true;
+  try {
+    const j = await api("state" + (S && !force ? "?rev=" + S.rev : ""));
+    if (!j.same){ S = j; onState(); }
+  } catch (e){ if (!S) $("#view").replaceChildren(h("div", {class: "page"}, empty("مفيش اتصال بالبرنامج", "افتح صايد الفرصة من الأيقونة اللي جنب الساعة."))); }
+  busy = false;
+}
+function typing(){ const a = document.activeElement; return a && /INPUT|SELECT|TEXTAREA/.test(a.tagName) && a.closest("#view"); }
+function applyTheme(){
+  document.documentElement.dataset.theme = S.settings.theme || "auto";
+  const dark = S.settings.theme === "dark" || (S.settings.theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+  $("#themeBtn").replaceChildren(ico(dark ? "sun" : "moon"));
+}
+function onState(){
+  applyTheme(); buildNav();
+  if (typing()){ dirty = true; return; }
+  render();
+}
+function buildNav(){
+  const todo = S.free.filter(isTodo).length;
+  const wl = S.wishlist.filter(w => !w.owned && w.status && w.status.savings >= 10).length;
+  const cnt = {free: todo, wish: wl};
+  $("#nav").replaceChildren(...PAGES.map(([k, i, l]) => h("button", {class: "tab", "aria-current": page === k ? "page" : null, title: l, onclick: () => go(k)},
+    ico(i, 19), h("span", {class: "l"}, l), cnt[k] ? h("span", {class: "cnt"}, cnt[k]) : null)));
+}
+function go(p){ page = p; $("#q").value = ""; Q = ""; F.limit = 20; if (S){ buildNav(); render(); } $("#view").scrollTop = 0; }
+
+/* ============ مكونات ============ */
+function bg(url){ const u = safeImg(url); return u ? `background-image:url("${u}")` : ""; }
+function empty(title, text, action){ return h("div", {class: "empty"}, h("b", {}, title), text, action || null); }
+function section(title, sub, body, end){ return h("section", {class: "sec"}, h("div", {class: "sec-h"}, h("h2", {}, title), sub ? h("small", {}, sub) : null, end ? h("span", {class: "end"}, end) : null), body); }
+function skeleton(){ return h("div", {class: "grid"}, [1, 2, 3, 4, 5, 6].map(() => h("div", {class: "skel"}))); }
+function modal(...kids){
+  const m = h("div", {class: "modal", onclick: e => { if (e.target === m) m.remove(); }}, h("div", {}, kids, h("button", {class: "btn", onclick: () => m.remove()}, "إغلاق")));
+  document.body.append(m); return m;
+}
+function clockBox(end){
+  const box = h("div", {class: "clock", "data-clock": end}, [["d", "يوم"], ["h", "ساعة"], ["m", "دقيقة"], ["s", "ثانية"]].map(([k, l]) => h("div", {}, h("b", {"data-u": k}, "--"), h("small", {}, l))));
+  return box;
+}
+const LV = {great: ["fit-great", "يشتغل ممتاز"], ok: ["fit-ok", "يشتغل بإعدادات أقل"], no: ["fit-no", "مش هيشتغل"]};
+function fit(app){
+  const v = app && S.canrun[String(app)];
+  return v && LV[v.level] ? h("span", {class: "badge " + LV[v.level][0], title: (v.reasons || []).join(" - ")}, ico("monitor", 14), LV[v.level][1]) : null;
+}
+const okRun = d => { const v = d.app && S.canrun[String(d.app)]; return !!v && (v.level === "great" || v.level === "ok"); };
+async function scan(apps){
+  apps = [...new Set(apps)].filter(a => !S.canrun[String(a)]).slice(0, 80);
+  if (!apps.length){ toast("كل الألعاب دي اتفحصت قبل كده"); return; }
+  try { const r = await api("pc/scan", {apps}); toast(r.ok ? "بيجيب متطلبات " + apps.length + " لعبة من Steam…" : "فيه فحص شغال، استنى يخلص"); refresh(true); } catch (e){ fail(e); }
+}
+const VD = {buy: ["اشتريها", "check"], ok: ["عرض كويس", null], wait: ["استنى", "clock"]};
+function verdictChip(v){
+  if (!v || !VD[v.level]) return null;
+  return h("span", {class: "verdict " + v.level, title: (v.why || []).join(" - ")}, VD[v.level][1] ? ico(VD[v.level][1], 15) : null, VD[v.level][0]);
+}
+async function mark(kind, id, amount, title){
+  try { const r = await api("mark", {kind, id, amount, title}); toast(r.added ? "اتحسبت في التوفير +" + money(amount) : "اتحسبت قبل كده"); refresh(true); } catch (e){ fail(e); }
+}
+async function addWish(o){
+  try { await api("wishlist/add", {mode: "50", repeat: "change", ...o}); toast("اتضافت للأمنيات. هبلّغك لما ينزل عليها خصم 50% أو أكتر"); refresh(true); } catch (e){ fail(e); }
+}
+async function openAll(list){
+  const urls = list.filter(g => g.url).map(g => g.url).slice(0, 8);
+  if (!urls.length) return;
+  const m = modal(h("h3", {}, "هيفتح " + urls.length + " صفحة في المتصفح"), h("p", {class: "muted"}, "كل صفحة فيها زرار Claim. اضغطه وإنت مسجّل دخول، وارجع علّم اللعبة بـ \"خدتها\"."),
+    h("button", {class: "btn pri", onclick: () => api("open_many", {urls}).then(() => m.remove()).catch(fail)}, "افتحهم"));
+}
+function shareModal(g){
+  const txt = `🎁 لعبة ببلاش على ${g.store}: ${g.title}${g.normal ? " (كانت " + money(g.normal) + ")" : ""}\nخدها قبل ما العرض يخلص: ${g.url}`;
+  const src = `/api/share/${encodeURIComponent(g.key)}.png?t=${encodeURIComponent(TOKEN)}`;
+  modal(h("h3", {}, "شارك اللعبة"), h("img", {class: "pv", src, alt: "كارت المشاركة"}),
+    h("div", {class: "acts"}, h("button", {class: "btn pri", onclick: () => navigator.clipboard.writeText(txt).then(() => toast("اتنسخت الرسالة"))}, "انسخ الرسالة"),
+      h("a", {class: "btn", href: src, download: "dealhunter-card.png"}, "احفظ الصورة")));
+}
+async function priceModal(d){
+  const box = h("div", {}, h("div", {class: "skel", style: "height:140px"}));
+  modal(h("h3", {}, d.title), box);
+  try {
+    const r = await api("price?gid=" + encodeURIComponent(d.game_id)), pts = r.points;
+    if (pts.length < 2){ box.replaceChildren(h("div", {}, h("p", {class: "muted"}, "لسه بنسجّل أسعار اللعبة دي. الرسم بيظهر بعد يومين على الأقل، لأن التاريخ بيتجمّع من أول ما شغّلت البرنامج."),
+      r.low != null ? h("p", {}, "أقل سعر وصلتله: ", num(money(r.low))) : null)); return; }
+    const W = 520, H = 150, pad = 8, ps = pts.map(p => p.p), lo = Math.min(...ps, r.low ?? Infinity), hi = Math.max(...ps), span = Math.max(0.01, hi - lo);
+    const X = i => pad + i * (W - 2 * pad) / (pts.length - 1), Y = v => H - pad - (v - lo) / span * (H - 2 * pad);
+    const s = document.createElementNS(NS, "svg"); s.setAttribute("viewBox", `0 0 ${W} ${H}`); s.setAttribute("class", "spark"); s.setAttribute("direction", "ltr");
+    const mk = (tag, at) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); s.append(e); };
+    if (r.low != null) mk("line", {x1: pad, x2: W - pad, y1: Y(r.low), y2: Y(r.low), stroke: "var(--coral)", "stroke-width": 1.5, "stroke-dasharray": "5 4"});
+    mk("polyline", {points: pts.map((p, i) => X(i) + "," + Y(p.p)).join(" "), fill: "none", stroke: "var(--brand)", "stroke-width": 3, "stroke-linejoin": "round"});
+    mk("circle", {cx: X(pts.length - 1), cy: Y(ps[ps.length - 1]), r: 5, fill: "var(--sun)", stroke: "var(--ink)", "stroke-width": 2});
+    box.replaceChildren(h("div", {}, h("div", {style: "overflow-x:auto"}, s),
+      h("div", {class: "acts muted", style: "justify-content:space-between;margin-top:8px;direction:ltr"}, h("span", {}, pts[0].d), h("span", {}, "الأرخص ", num(money(Math.min(...ps))), " والأغلى ", num(money(hi))), h("span", {}, pts[pts.length - 1].d)),
+      r.low != null ? h("p", {class: "muted", style: "margin-top:6px"}, "الخط المتقطّع = أقل سعر في تاريخ اللعبة (", num(money(r.low)), ")") : null));
+  } catch (e){ box.replaceChildren(h("p", {class: "muted"}, e.message)); }
+}
+
+/* ---- تذكرة لعبة مجانية ---- */
+function ticket(g){
+  const claimed = S.claimed.includes(g.key), done = g.owned || claimed, p = g.end_ts ? parts(g.end_ts) : null;
+  const img = h("div", {class: "img"}, ico("game", 40));
+  if (safeImg(g.image)){ const im = h("img", {src: g.image, loading: "lazy", alt: "", referrerpolicy: "no-referrer"}); im.onerror = () => im.remove(); img.append(im); }
+  img.append(h("div", {class: "tag"}, h("span", {class: "stamp free"}, "ببلاش"), g.owned ? h("span", {class: "badge own"}, "معاك") : null));
+  return h("article", {class: "ticket" + (done ? " done" : "")}, img, h("div", {class: "perf"}),
+    h("div", {class: "body"}, h("h3", {title: g.title}, h("bdi", {}, g.title)),
+      h("div", {class: "acts", style: "justify-content:space-between"}, storeBadge(g.store), g.normal ? h("span", {class: "muted"}, "كانت ", h("s", {}, num(money(g.normal)))) : null),
+      g.end_ts ? h("div", {class: "cdbig " + (p && p.t > 86400 ? "calm" : ""), "data-end": g.end_ts}, left(g.end_ts)) : h("div", {class: "muted"}, "لفترة محدودة"),
+      g.note ? h("div", {class: "muted", style: "font-size:12.5px"}, g.note) : null,
+      h("div", {class: "acts", style: "margin-top:auto"},
+        h("button", {class: "btn pri sm", onclick: () => openUrl(g.url)}, ico("gift", 16), "خدها"),
+        h("button", {class: "btn ic sm", title: "كارت مشاركة", "aria-label": "مشاركة", onclick: () => shareModal(g)}, ico("share", 16)),
+        h("button", {class: "btn sm", disabled: claimed || g.owned, title: "علّمها إنك خدتها (بتتحسب في التوفير وبتبطّل التذكير)", onclick: () => mark("claimed", g.key, g.normal, g.title)},
+          ico("check", 16), claimed ? "خدتها" : "خدتها؟"))));
+}
+
+/* ---- صف عرض خصم ---- */
+function dealRow(d){
+  const bought = S.bought.includes(String(d.game_id || d.id)), done = d.owned || bought, why = d.verdict && d.verdict.why.filter(w => !(d.low && w.includes("أقل سعر")))[0];
+  const th = safeImg(d.image) ? h("img", {class: "th", src: d.image, loading: "lazy", alt: "", referrerpolicy: "no-referrer"}) : h("div", {class: "th"});
+  if (th.tagName === "IMG") th.onerror = () => th.replaceWith(h("div", {class: "th"}));
+  return h("div", {class: "deal" + (done ? " done" : "")}, th,
+    h("div", {style: "min-width:0"}, h("h3", {title: d.title}, h("bdi", {}, d.title)),
+      h("div", {class: "sub"}, storeBadge(d.store), d.metacritic ? h("span", {}, "ميتاكريتك ", num(d.metacritic)) : null, d.owned ? h("span", {class: "badge own"}, "معاك") : null,
+        d.ends ? h("span", {}, ico("clock", 14), " ", h("span", {class: "cd", "data-end": d.ends}, left(d.ends))) : null, fit(d.app)),
+      why ? h("div", {class: "why"}, why) : null),
+    h("div", {class: "vd"}, d.low ? h("span", {class: "verdict buy"}, ico("flame" in IC ? "flame" : "check", 15), "أقل سعر في تاريخها") : verdictChip(d.verdict)),
+    h("div", {class: "px"}, h("span", {class: "stamp"}, "-" + Math.round(d.savings) + "%"),
+      h("div", {}, h("b", {}, money(d.sale)), " ", h("s", {}, money(d.normal)), egp(d.sale) ? h("span", {class: "egp"}, egp(d.sale)) : null)),
+    h("div", {class: "ax"},
+      h("button", {class: "btn pri sm", onclick: () => openUrl(d.url)}, ico("ext", 15), "افتح"),
+      h("button", {class: "btn ic", title: "ضيفها للأمنيات", "aria-label": "أمنيات", onclick: () => addWish({title: d.title, app: d.app})}, ico("star", 16)),
+      h("button", {class: "btn ic", title: "تاريخ السعر", "aria-label": "تاريخ السعر", onclick: () => priceModal(d)}, ico("chart", 16)),
+      h("button", {class: "btn ic", title: "اشتريتها (بتتحسب في التوفير)", "aria-label": "اشتريتها", disabled: bought, onclick: () => mark("bought", String(d.game_id || d.id), d.normal - d.sale, d.title)}, ico(bought ? "check" : "cart", 16))));
+}
+IC.flame = "M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-6 1-9Z";
+
+/* ============ الصفحات ============ */
+function render(){
+  dirty = false;
+  const v = $("#view"), keep = v.scrollTop;
+  v.replaceChildren(S ? PAGE_FN[page]() : h("div", {class: "page"}, skeleton()));
+  v.scrollTop = keep;
+  tick();
+}
+const PAGE_FN = {};
+const wrap = (...kids) => h("div", {class: "page"}, kids);
+
+/* ---- الرادار ---- */
+const skipped = id => { try { return localStorage.getItem("dh_skip_" + id); } catch (_) { return null; } };
+const skip = id => { try { localStorage.setItem("dh_skip_" + id, "1"); } catch (_) {} render(); };
+function checklist(){
+  const items = [];
+  if (!S.steam.linked) items.push(["steam", "اربط حساب Steam: الأمنيات بتتستورد واللي معاك بيتخفي من العروض.", "اربطه", () => go("acc")]);
+  if (!S.channels.discord && !S.channels.telegram) items.push(["phone", "فعّل إشعارات على موبايلك (تيليجرام أو ديسكورد) عشان العرض ميفوتكش وإنت بعيد عن الجهاز.", "فعّلها", () => go("acc")]);
+  if (S.windows && !S.autostart && !S.asked_autostart) items.push(["auto", "شغّل البرنامج مع الويندوز: بيفضل في الخلفية بحجم صغير وبيبلّغك أول ما ينزل حاجة.", "شغّله",
+    () => api("autostart", {on: true}).then(() => { toast("اتفعّل"); refresh(true); }).catch(fail)]);
+  const shown = items.filter(i => !skipped(i[0])).slice(0, 2);
+  if (!shown.length) return null;
+  return h("div", {class: "checklist"}, shown.map(([id, text, label, fn]) => h("div", {class: "todo"}, ico("info", 20), h("span", {}, text),
+    h("button", {class: "btn sm brand", onclick: fn}, label), h("button", {class: "btn ic sm", "aria-label": "لاحقاً", title: "لاحقاً", onclick: () => skip(id)}, ico("x", 14)))));
+}
+function heroBlock(todo){
+  const g = todo.find(x => x.end_ts) || todo[0];
+  if (!g){
+    const up = S.upcoming[0];
+    return h("div", {class: "hero", style: "grid-template-columns:1fr"}, h("div", {class: "body"}, h("h1", {}, "مفيش لعبة مجانية مفتوحة دلوقتي"),
+      h("p", {class: "muted"}, up && up.start_ts ? ["الجاية على Epic: ", h("b", {}, h("bdi", {}, up.title)), " بتبدأ ", h("span", {class: "cd", "data-end": up.start_ts}, left(up.start_ts))] :
+        "البرنامج بيراقب المتاجر في الخلفية وهيبلّغك أول ما تنزل لعبة."),
+      up && up.start_ts ? clockBox(up.start_ts) : null,
+      h("div", {class: "acts"}, h("button", {class: "btn brand", onclick: () => api("check", {}).then(() => toast("بدأ الفحص")).catch(fail)}, ico("refresh", 17), "افحص دلوقتي"))));
+  }
+  const p = g.end_ts ? parts(g.end_ts) : null, claimed = S.claimed.includes(g.key), more = todo.filter(x => x !== g);
+  const clk = g.end_ts ? clockBox(g.end_ts) : null;
+  if (clk && p) { const u = urgency(p.t); if (u) clk.classList.add(u); }
+  return h("div", {class: "hero"},
+    h("div", {class: "art", style: bg(g.image)}, safeImg(g.image) ? null : h("div", {class: "no"}, ico("game", 64))),
+    h("div", {class: "body"},
+      h("div", {class: "meta"}, h("span", {class: "stamp free"}, "ببلاش"), storeBadge(g.store), g.normal ? h("span", {class: "muted"}, "كانت ", h("s", {}, num(money(g.normal))), " ", egp(g.normal)) : null),
+      h("h1", {}, h("bdi", {}, g.title)),
+      clk ? h("div", {}, h("div", {class: "muted", style: "margin-bottom:6px"}, "بتخلص بعد"), clk) : h("div", {class: "muted"}, "لفترة محدودة، ملهاش ميعاد انتهاء معروف"),
+      h("div", {class: "acts"},
+        h("button", {class: "btn pri", onclick: () => openUrl(g.url)}, ico("gift", 18), "خدها دلوقتي"),
+        more.length ? h("button", {class: "btn", onclick: () => openAll(todo)}, "افتح كل اللي لسه مخدتهوش (" + todo.length + ")") : null,
+        h("button", {class: "btn", disabled: claimed, onclick: () => mark("claimed", g.key, g.normal, g.title)}, ico("check", 17), "خدتها"),
+        h("button", {class: "btn ic", title: "مشاركة", "aria-label": "مشاركة", onclick: () => shareModal(g)}, ico("share", 17)))));
+}
+function timeline(todo){
+  const WIN = 7 * 86400, now = Date.now() / 1000;
+  const ev = [...todo.filter(g => g.end_ts && g.end_ts > now && g.end_ts - now <= WIN).map(g => ({t: g.end_ts, title: g.title, up: false})),
+    ...S.upcoming.filter(g => g.start_ts && g.start_ts > now && g.start_ts - now <= WIN).map(g => ({t: g.start_ts, title: g.title, up: true}))].sort((a, b) => a.t - b.t);
+  const track = h("div", {class: "track"});
+  for (const [d, l] of [[0, "الآن"], [2, "يومين"], [4, "4 أيام"], [7, "7 أيام"]]){
+    const x = d / 7 * 100;
+    track.append(h("i", {style: `inset-inline-start:calc(${x}% - 1px)`}), h("em", {style: `inset-inline-start:calc(${x}% - 24px);width:48px;text-align:center;transform:translateY(16px)`}, l));
+  }
+  for (const e of ev) track.append(h("b", {class: "mk " + (e.up ? "up" : urgency(e.t - now)), title: e.title, style: `inset-inline-start:calc(${(e.t - now) / WIN * 100}% - 7px);transform:none`}));
+  return h("div", {class: "panel tl"}, h("h3", {}, "إيه اللي هيفوتك خلال أسبوع"),
+    h("p", {class: "sub"}, "كل نقطة لعبة هتخلص. النقط المفرغة ألعاب Epic الجاية."),
+    track,
+    ev.length ? h("ul", {}, ev.slice(0, 7).map(e => h("li", {}, h("span", {class: "t"}, h("bdi", {}, e.title)), h("span", {class: "badge"}, e.up ? "بتبدأ" : "بتخلص"),
+      h("span", {class: "cd", "data-end": e.t}, left(e.t))))) : h("p", {class: "muted", style: "margin-top:30px"}, "مفيش حاجة هتخلص الأسبوع ده."));
+}
+function statusStrip(){
+  const u = S.usage, pct = u.req ? Math.round(u.cached / u.req * 100) : 0;
+  return h("div", {class: "panel"}, h("h3", {}, "حالة الفحص"),
+    h("p", {class: "sub"}, "كل مصدر ليه ميعاده، وبيستعمل كاش، فالاستهلاك قليل."),
+    h("div", {class: "health"}, Object.values(S.sources).filter(s => s.enabled).map(s => h("div", {class: "hp", title: s.err || ""},
+      h("i", {class: "dot " + (s.ok === false ? "bad" : s.ok ? "ok" : "spin")}), s.label.split(" (")[0], h("span", {class: "muted"}, s.ok === false ? "مش بيرد" : s.ok ? ago(s.last) : "…")))),
+    h("div", {class: "stats", style: "margin-top:14px"},
+      h("div", {}, h("small", {}, "طلبات النهارده"), h("b", {}, u.req)), h("div", {}, h("small", {}, "اتحمّل"), h("b", {}, bytes(u.bytes))),
+      h("div", {}, h("small", {}, "جه من الكاش"), h("b", {}, pct + "%"))));
+}
+PAGE_FN.home = function(){
+  const todo = S.free.filter(isTodo).sort((a, b) => (a.end_ts || 9e12) - (b.end_ts || 9e12));
+  const best = S.deals.filter(d => !d.owned && match(d.title)).sort((a, b) => (b.verdict.level === "buy") - (a.verdict.level === "buy") || b.savings - a.savings).slice(0, 6);
+  const shelf = S.free.filter(g => match(g.title) && !g.owned).slice(0, 6);
+  return wrap(checklist(), heroBlock(todo),
+    h("div", {class: "cols sec"}, h("div", {}, h("div", {class: "sec-h"}, h("h2", {}, "ببلاش دلوقتي"), h("small", {}, S.free.filter(g => !g.owned).length + " لعبة"),
+        h("span", {class: "end"}, h("button", {class: "btn sm", onclick: () => go("free")}, "شوف الكل"))),
+      shelf.length ? h("div", {class: "grid", style: "grid-template-columns:repeat(auto-fill,minmax(240px,1fr))"}, shelf.map(ticket)) : empty("مفيش مجاني مطابق", "جرّب تمسح البحث.")),
+      h("div", {}, timeline(todo), statusStrip())),
+    section("أحسن الخصومات", S.deals.length + " عرض متابَع",
+      best.length ? h("div", {class: "deals"}, best.map(dealRow)) : empty("مفيش عروض دلوقتي", "الفحص بيجيب العروض من المتاجر اللي اخترتها كل ساعة تقريباً."),
+      h("button", {class: "btn sm", onclick: () => go("deals")}, "شوف الكل")));
+};
+
+/* ---- ببلاش ---- */
+PAGE_FN.free = function(){
+  const stores = ["all", ...new Set(S.free.map(g => g.store))], lootOn = S.settings.sources.loot;
+  const src = F.loot ? S.loot.map(g => ({...g, key: g.store + ":" + g.id})) : S.free;
+  const list = src.filter(g => (F.free === "all" || g.store === F.free) && match(g.title) && !(F.hideOwnedFree && g.owned));
+  const todo = S.free.filter(isTodo);
+  return wrap(h("div", {class: "chips"},
+    ...(F.loot ? [] : stores.map(s => h("button", {class: "chip" + (F.free === s ? " on" : ""), onclick: () => { F.free = s; render(); }}, s === "all" ? "كل المتاجر" : s))),
+    lootOn ? h("button", {class: "chip" + (F.loot ? " on" : ""), onclick: () => { F.loot = !F.loot; F.free = "all"; render(); }}, "إضافات ولوت (" + S.loot.length + ")") : null,
+    h("label", {class: "chip"}, h("input", {type: "checkbox", checked: F.hideOwnedFree, onchange: e => { F.hideOwnedFree = e.target.checked; render(); }}), "اخفي اللي معايا"),
+    todo.length > 1 && !F.loot ? h("button", {class: "btn sm", style: "margin-inline-start:auto", onclick: () => openAll(todo)}, "افتح كل اللي لسه مخدتهوش (" + todo.length + ")") : null),
+    list.length ? h("div", {class: "grid"}, list.map(ticket)) : empty("مفيش ألعاب مجانية مطابقة", "هبلّغك أول ما تنزل. الفحص شغّال في الخلفية."),
+    !F.loot && S.upcoming.length ? section("جاي على Epic", null, h("div", {class: "grid"}, S.upcoming.map(g => h("article", {class: "ticket"},
+      h("div", {class: "img", style: bg(g.image)}, safeImg(g.image) ? null : ico("game", 40), h("div", {class: "tag"}, h("span", {class: "badge"}, "قريباً"))), h("div", {class: "perf"}),
+      h("div", {class: "body"}, h("h3", {}, h("bdi", {}, g.title)), g.start_ts ? h("div", {class: "cdbig calm"}, "بتبدأ ", h("span", {"data-end": g.start_ts}, left(g.start_ts))) : null))))) : null);
+};
+
+/* ---- الخصومات ---- */
+PAGE_FN.deals = function(){
+  const vrank = {buy: 0, ok: 1, wait: 2};
+  let l = S.deals.filter(d => d.savings >= F.min && (F.store === "all" || d.store === F.store) && match(d.title) && !(F.hideOwned && d.owned) && (!F.low || d.low) &&
+    (F.max === "" || d.sale <= Number(F.max)) && (!F.canrun || okRun(d)) && (F.vd === "all" || d.verdict.level === F.vd));
+  const by = {savings: (a, b) => b.savings - a.savings, price: (a, b) => a.sale - b.sale, normal: (a, b) => b.normal - a.normal, mc: (a, b) => b.metacritic - a.metacritic,
+    verdict: (a, b) => vrank[a.verdict.level] - vrank[b.verdict.level] || b.savings - a.savings};
+  l = l.sort(by[F.sort]);
+  const sel = (key, opts, parse) => h("select", {onchange: e => { F[key] = parse ? parse(e.target.value) : e.target.value; F.limit = 20; render(); }},
+    opts.map(([v, t]) => h("option", {value: v, selected: String(F[key]) === String(v)}, t)));
+  return wrap(
+    h("div", {class: "chips"}, ["all", ...S.stores].map(s => h("button", {class: "chip" + (F.store === s ? " on" : ""), onclick: () => { F.store = s; F.limit = 20; render(); }}, s === "all" ? "كل المتاجر" : s))),
+    h("div", {class: "toolbar"},
+      h("div", {class: "seg"}, [["all", "الكل"], ["buy", "اشتريها"], ["ok", "كويس"], ["wait", "استنى"]].map(([k, t]) => h("button", {class: F.vd === k ? "on" : "", onclick: () => { F.vd = k; F.limit = 20; render(); }}, t))),
+      h("label", {}, "أقل خصم", sel("min", [[50, "50%"], [60, "60%"], [75, "75%"], [90, "90%"]], Number)),
+      h("label", {}, "رتّب بـ", sel("sort", [["savings", "أعلى خصم"], ["verdict", "الأحسن شراءً"], ["price", "الأرخص"], ["normal", "الأغلى أصلاً"], ["mc", "الأعلى تقييم"]])),
+      h("label", {}, "أقصى سعر $", h("input", {type: "number", min: 0, style: "width:80px", value: F.max, onchange: e => { F.max = e.target.value; F.limit = 20; render(); }})),
+      h("label", {}, h("input", {type: "checkbox", checked: F.low, onchange: e => { F.low = e.target.checked; render(); }}), "أقل سعر تاريخي بس"),
+      h("label", {title: "بيجيب متطلبات الألعاب من Steam ويقارنها بجهازك"}, h("input", {type: "checkbox", checked: F.canrun, onchange: e => {
+        F.canrun = e.target.checked;
+        if (F.canrun) scan(S.deals.filter(d => d.app && d.savings >= F.min && !d.owned).slice(0, 80).map(d => d.app));
+        render(); }}), "اللي يشتغل على جهازي بس"),
+      h("label", {}, h("input", {type: "checkbox", checked: F.hideOwned, onchange: e => { F.hideOwned = e.target.checked; render(); }}), "اخفي اللي معايا"),
+      h("span", {class: "muted", style: "margin-inline-start:auto"}, l.length + " عرض")),
+    F.canrun && S.pc.scan.running ? h("div", {class: "note"}, ico("info", 18), "بيجيب متطلبات الألعاب من Steam… " + S.pc.scan.done + "/" + S.pc.scan.total) : null,
+    l.length ? h("div", {class: "deals"}, l.slice(0, F.limit).map(dealRow)) :
+      empty("مفيش عروض بالفلاتر دي", F.canrun && !S.pc.scan.running ? "مفيش عروض مؤكد إنها تشتغل على جهازك (الألعاب اللي مالهاش متطلبات على Steam مش بتظهر)." : "قلّل أقل خصم أو شيل فلتر."),
+    l.length > F.limit ? h("div", {style: "text-align:center;margin-top:20px"}, h("button", {class: "btn", onclick: () => { F.limit += 20; render(); }}, "عرض المزيد (" + (l.length - F.limit) + ")")) : null);
+};
+
+/* ---- الأمنيات ---- */
+const MODES = {any: "أي خصم", "50": "خصم 50% أو أكتر", "75": "خصم 75% أو أكتر", free: "لما تبقى ببلاش بس"};
+const REPS = {once: "مرة واحدة", change: "كل ما السعر يتغير", "6h": "كل 6 ساعات", always: "كل فحص"};
+const optSel = (map, cur, on) => h("select", {onchange: e => on(e.target.value)}, Object.entries(map).map(([k, t]) => h("option", {value: k, selected: k === cur}, t)));
+let chosen = null, sugTimer = null;
+PAGE_FN.wish = function(){
+  const input = h("input", {type: "text", placeholder: "اسم اللعبة… (هتظهرلك اقتراحات)", style: "width:100%", autocomplete: "off"});
+  const sug = h("div", {class: "sugg", hidden: true});
+  const mode = optSel(MODES, "50", () => {}), rep = optSel(REPS, "change", () => {}), mp = h("input", {type: "number", min: 0, step: "0.5", placeholder: "أقصى سعر $", style: "width:120px"});
+  input.oninput = () => {
+    chosen = null; clearTimeout(sugTimer);
+    sugTimer = setTimeout(async () => {
+      if (input.value.trim().length < 2){ sug.hidden = true; return; }
+      try {
+        const r = (await api("search?q=" + encodeURIComponent(input.value.trim()))).results;
+        sug.replaceChildren(...r.map(x => h("button", {onclick: () => { input.value = x.title; chosen = x; sug.hidden = true; }},
+          x.thumb ? h("img", {src: safeImg(x.thumb) || "", alt: "", referrerpolicy: "no-referrer"}) : null, h("span", {}, x.title),
+          h("span", {class: "muted", style: "margin-inline-start:auto"}, x.cheapest ? "من " + money(x.cheapest) : ""))));
+        sug.hidden = !r.length;
+      } catch (_) { sug.hidden = true; }
+    }, 300);
+  };
+  const add = async () => {
+    const t = input.value.trim(); if (!t) return;
+    try { await api("wishlist/add", {title: t, app: chosen && chosen.app, gid: chosen && chosen.gid, mode: mode.value, repeat: rep.value, max_price: mp.value}); input.value = ""; chosen = null; toast("اتضافت"); refresh(true); }
+    catch (e){ fail(e); }
+  };
+  input.onkeydown = e => { if (e.key === "Enter") add(); };
+  const list = S.wishlist.filter(w => match(w.title));
+  return wrap(h("div", {class: "panel"}, h("h3", {}, "ضيف لعبة"), h("p", {class: "sub"}, "اختار شرط التنبيه وهبلّغك بالظبط لما يتحقق، من المتاجر المختارة ومن المجانيات."),
+    h("div", {class: "form", style: "align-items:center"}, h("div", {style: "position:relative;flex:1;min-width:240px"}, input, sug), mode, rep, mp, h("button", {class: "btn pri", onclick: add}, ico("plus", 17), "أضف"))),
+    h("div", {style: "margin-top:20px"}, list.length ? list.map(wishRow) : empty("قايمتك فاضية", "ضيف لعبة فوق، أو استورد أمنياتك من Steam.", h("button", {class: "btn brand", onclick: () => go("acc")}, "اربط Steam"))));
+};
+function wishRow(w){
+  const st = w.status, upd = ch => api("wishlist/update", {title: w.title, ...ch}).catch(fail);
+  const stat = w.owned ? h("span", {class: "badge own"}, "معاك") : !st ? h("span", {class: "muted"}, "لسه مفيش سعر") :
+    st.sale === 0 ? h("span", {class: "stamp free"}, "ببلاش على " + st.store) :
+    st.savings >= 1 ? h("span", {class: "acts", style: "display:inline-flex"}, h("span", {class: "stamp"}, "-" + Math.round(st.savings) + "%"), num(money(st.sale)), " على " + st.store) :
+    h("span", {class: "muted"}, num(money(st.sale)), " على " + st.store + " (مفيش خصم)");
+  return h("div", {class: "wrow"}, safeImg(st && st.image) ? h("img", {class: "th", src: st.image, alt: "", loading: "lazy", referrerpolicy: "no-referrer"}) : h("div", {class: "th"}),
+    h("div", {class: "t"}, h("b", {}, h("bdi", {}, w.title)), h("div", {class: "acts", style: "margin-top:4px"}, stat, verdictChip(w.verdict), fit(w.app))),
+    optSel(MODES, w.mode, v => upd({mode: v})), optSel(REPS, w.repeat, v => upd({repeat: v})),
+    h("input", {type: "number", min: 0, step: "0.5", placeholder: "أقصى سعر", style: "width:100px", value: w.max_price ?? "", onchange: e => upd({max_price: e.target.value})}),
+    st && st.url ? h("button", {class: "btn sm", onclick: () => openUrl(st.url)}, ico("ext", 15), "افتح") : null,
+    h("button", {class: "btn ic danger", "aria-label": "حذف", onclick: () => api("wishlist/remove", {title: w.title}).then(() => refresh(true))}, ico("trash", 16)));
+}
+
+/* ---- جهازي ---- */
+PAGE_FN.pc = function(){
+  const pc = S.pc, sp = pc.spec, ov = pc.override || {}, sc = pc.scan;
+  const f = (key, ph, w, type) => h("input", {type: type || "text", step: type ? "any" : null, min: type ? 0 : null, value: ov[key] ?? "", placeholder: ph, style: "width:" + w, dir: "ltr"});
+  const iGpu = f("gpu", sp.gpu || "مثال: NVIDIA GeForce GTX 1650", "250px"), iCpu = f("cpu", sp.cpu || "مثال: Intel Core i5-9400F", "250px");
+  const iRam = f("ram_gb", sp.ram_gb ? sp.ram_gb + "" : "16", "90px", "number"), iVram = f("vram_gb", sp.vram_gb ? sp.vram_gb + "" : "4", "90px", "number"), iDisk = f("disk_gb", sp.disk_gb ? sp.disk_gb + "" : "100", "90px", "number");
+  const cand = [...S.deals.filter(d => d.app && !d.owned && d.savings >= 50).map(d => d.app), ...S.wishlist.filter(w => w.app && !w.owned).map(w => w.app)];
+  const items = [], seen = new Set();
+  for (const d of S.deals){ if (d.app && !seen.has(d.app) && S.canrun[String(d.app)] && match(d.title)){ seen.add(d.app); items.push(d); } }
+  const lvl = d => S.canrun[String(d.app)].level;
+  const cnt = {great: items.filter(d => lvl(d) === "great").length, ok: items.filter(d => lvl(d) === "ok").length, no: items.filter(d => lvl(d) === "no").length};
+  const shown = items.filter(d => F.pcLv === "all" || (F.pcLv === "run" ? lvl(d) !== "no" && lvl(d) !== "unknown" : lvl(d) === F.pcLv)).sort((a, b) => b.savings - a.savings);
+  const spec = (l, v) => h("div", {}, h("small", {}, l), h("b", {}, h("bdi", {}, v || "؟")));
+  return wrap(
+    h("div", {class: "panel"}, h("h3", {}, "مواصفات جهازك"), h("p", {class: "sub"}, pc.detected ? "اتعرفت تلقائي. لو فيه حاجة غلط عدّلها تحت." : "لسه بيتعرّف على جهازك… أو اضغط اكتشف."),
+      h("div", {class: "spec"}, spec("كارت الشاشة", sp.gpu), spec("VRAM", sp.vram_gb ? sp.vram_gb + " GB" : ""), spec("المعالج", sp.cpu), spec("الرام", sp.ram_gb ? sp.ram_gb + " GB" : ""), spec("أكبر مساحة فاضية", sp.disk_gb ? sp.disk_gb + " GB" : "")),
+      h("button", {class: "btn", onclick: async e => { e.currentTarget.disabled = true; try { await api("pc/detect", {}); toast("اتحدّثت المواصفات"); } catch (er){ fail(er); } refresh(true); }}, "اكتشف مواصفات جهازي"),
+      h("details", {style: "margin-top:14px"}, h("summary", {style: "cursor:pointer;color:var(--brand);font-weight:700"}, "عدّل المواصفات يدوي"),
+        h("div", {class: "form"}, h("label", {class: "field"}, h("small", {}, "كارت الشاشة"), iGpu), h("label", {class: "field"}, h("small", {}, "المعالج"), iCpu), h("label", {class: "field"}, h("small", {}, "رام GB"), iRam),
+          h("label", {class: "field"}, h("small", {}, "VRAM GB"), iVram), h("label", {class: "field"}, h("small", {}, "مساحة GB"), iDisk),
+          h("button", {class: "btn pri sm", onclick: () => api("pc/save", {gpu: iGpu.value, cpu: iCpu.value, ram_gb: iRam.value, vram_gb: iVram.value, disk_gb: iDisk.value}).then(() => { toast("اتحفظ"); refresh(true); }).catch(fail)}, "احفظ"))),
+      h("div", {class: "note"}, ico("info", 18), "الرام والمساحة مقارنتهم دقيقة. كارت الشاشة والمعالج تقدير بجدول درجات تقريبي، فالنتيجة معناها \"على الأغلب\". الألعاب اللي مالهاش متطلبات على Steam (زي معظم مجانيات Epic) مش بتتفحص.")),
+    h("div", {class: "panel"}, h("h3", {}, "إيه العروض اللي هتشتغل عندك؟"), h("p", {class: "sub"}, "بنجيب متطلبات كل لعبة من Steam مرة واحدة ونخزّنها 30 يوم، فالفحص بالتدريج وبأقل استهلاك."),
+      h("div", {class: "acts"}, h("button", {class: "btn brand", disabled: sc.running, onclick: () => scan(cand)}, sc.running ? "بيفحص…" : "افحص العروض والأمنيات (" + new Set(cand).size + " لعبة)"), sc.error ? h("span", {class: "fit-no"}, "تنبيه: " + sc.error) : null),
+      sc.running ? h("div", {style: "margin-top:12px"}, h("div", {class: "meter"}, h("i", {style: `width:${sc.total ? sc.done / sc.total * 100 : 0}%`})), h("small", {class: "muted"}, sc.done + " من " + sc.total)) : null),
+    items.length ? h("div", {style: "margin-top:20px"}, h("div", {class: "chips"}, [["run", "هيشتغل (" + (cnt.great + cnt.ok) + ")"], ["great", "ممتاز (" + cnt.great + ")"], ["ok", "بإعدادات أقل (" + cnt.ok + ")"], ["no", "مش هيشتغل (" + cnt.no + ")"], ["all", "الكل"]]
+        .map(([k, t]) => h("button", {class: "chip" + (F.pcLv === k ? " on" : ""), onclick: () => { F.pcLv = k; render(); }}, t))),
+      shown.length ? h("div", {class: "deals"}, shown.map(dealRow)) : empty("مفيش ألعاب في الفلتر ده", "")) :
+      h("div", {style: "margin-top:20px"}, empty("لسه مفيش نتايج", "اضغط \"افحص العروض والأمنيات\" فوق.")));
+};
+
+/* ---- السجل والإحصائيات ---- */
+function rankPanel(title, rows, label, val){
+  const mx = Math.max(1, ...rows.map(val));
+  return h("div", {class: "panel"}, h("h3", {}, title), rows.length ? rows.map((r, i) => h("div", {class: "rank"}, h("span", {class: "n"}, i + 1),
+    h("div", {style: "flex:1;min-width:0"}, h("div", {style: "display:flex;justify-content:space-between;gap:8px"}, h("span", {style: "overflow:hidden;text-overflow:ellipsis;white-space:nowrap"}, h("bdi", {}, r.title)), h("b", {class: "num"}, label(r))),
+      h("div", {class: "bar", style: `width:${val(r) / mx * 100}%`})))) : h("p", {class: "sub"}, "لسه مفيش بيانات."));
+}
+let histTimer = null;
+PAGE_FN.hist = function(){
+  const H = F.hist, stats = h("div", {}, skeleton()), box = h("div", {}, skeleton());
+  (async () => { try {
+    const d = await api("stats"), sm = d.summary, mx = Math.max(1, ...d.monthly.map(m => Math.max(m[1], m[2])));
+    stats.replaceChildren(
+      h("div", {class: "stats"}, h("div", {}, h("small", {}, "وفّرت"), h("b", {}, money(S.saved))), h("div", {}, h("small", {}, "ألعاب مجانية اتسجّلت"), h("b", {}, sm.free_n)),
+        h("div", {}, h("small", {}, "قيمة المجاني"), h("b", {}, money(sm.free_value))), h("div", {}, h("small", {}, "ألعاب اتتابعت"), h("b", {}, sm.games))),
+      h("div", {class: "two", style: "margin-top:20px"},
+        h("div", {class: "panel"}, h("h3", {}, "آخر الشهور"), d.monthly.length ? h("div", {class: "bars"}, d.monthly.map(m => h("div", {class: "c"},
+          h("div", {class: "st"}, h("div", {class: "b", title: "مجاني " + m[1], style: `height:${m[1] / mx * 100}px;background:var(--brand)`}), h("div", {class: "b", title: "خصومات " + m[2], style: `height:${m[2] / mx * 100}px;background:var(--sun)`})),
+          h("small", {class: "num muted"}, m[0])))) : h("p", {class: "sub"}, "الإحصائيات بتتجمّع مع الوقت."),
+          h("div", {class: "acts muted"}, h("span", {}, h("i", {class: "dot", style: "background:var(--brand)"}), " مجاني"), h("span", {}, h("i", {class: "dot", style: "background:var(--sun)"}), " خصومات"))),
+        rankPanel("أكتر ألعاب نزلت ببلاش", d.top_free, r => r.n + " مرة", r => r.n)),
+      h("div", {class: "two", style: "margin-top:20px"}, rankPanel("أكتر ألعاب نزل عليها خصم 75% أو أكتر", d.top_deals, r => r.n + " مرة", r => r.n), rankPanel("أعلى خصومات", d.best, r => "-" + Math.round(r.best) + "%", r => r.best)));
+  } catch (e){ stats.replaceChildren(empty("تعذّر تحميل الإحصائيات", e.message)); } })();
+  const load = async () => {
+    try {
+      const r = (await api(`history?kind=${H.kind}&store=${encodeURIComponent(H.store)}&q=${encodeURIComponent(H.q || Q)}&limit=300`)).rows;
+      box.replaceChildren(r.length ? h("div", {class: "panel", style: "padding:0;overflow:auto;max-height:68vh"}, h("table", {}, h("thead", {}, h("tr", {}, ["التاريخ", "النوع", "اللعبة", "المتجر", "السعر", "الخصم"].map(x => h("th", {}, x)))),
+        h("tbody", {}, r.map(x => h("tr", {}, h("td", {class: "num"}, new Date(x.first_seen * 1000).toLocaleString("en-GB", {dateStyle: "short", timeStyle: "short"})),
+          h("td", {}, x.kind === "free" ? "ببلاش" : "خصم"), h("td", {}, h("a", {href: "#", onclick: e => { e.preventDefault(); openUrl(x.url); }}, h("bdi", {}, x.title))), h("td", {}, x.store),
+          h("td", {class: "num"}, x.sale === 0 ? "FREE" : money(x.sale), " ", h("s", {class: "muted"}, money(x.normal))), h("td", {class: "num"}, Math.round(x.savings) + "%")))))) :
+        empty("مفيش حاجة في السجل بالفلاتر دي", ""));
+    } catch (e){ box.replaceChildren(empty("تعذّر تحميل السجل", e.message)); }
+  };
+  clearTimeout(histTimer); histTimer = setTimeout(load, 0);
+  return wrap(stats, section("كل اللي اتسجّل", null, h("div", {}, h("div", {class: "toolbar"},
+    h("div", {class: "seg"}, [["all", "الكل"], ["free", "ببلاش"], ["deal", "خصومات"]].map(([k, t]) => h("button", {class: H.kind === k ? "on" : "", onclick: () => { H.kind = k; render(); }}, t))),
+    h("select", {onchange: e => { H.store = e.target.value; render(); }}, ["", "Steam", "Epic", "GOG", "Humble", "Fanatical", "GMG", "itch.io", "Prime Gaming", "Ubisoft"].map(s => h("option", {value: s, selected: H.store === s}, s || "كل المتاجر"))),
+    h("a", {class: "btn sm", style: "margin-inline-start:auto", href: `/api/export.csv?t=${encodeURIComponent(TOKEN)}`, download: "dealhunter-history.csv"}, "صدّر CSV"),
+    h("button", {class: "btn sm danger", onclick: () => { const m = modal(h("h3", {}, "تمسح السجل كله؟"), h("p", {class: "muted"}, "الأمنيات والإعدادات مش هيتأثروا."),
+      h("button", {class: "btn danger", onclick: () => api("history/clear", {}).then(() => { m.remove(); toast("اتمسح"); render(); })}, "آه، امسح")); }}, "امسح")), box)));
+};
+
+/* ---- أدوات مشتركة للإعدادات ---- */
+const save = (o, msg) => api("settings", o).then(() => { toast(msg || "اتحفظ"); refresh(true); }).catch(fail);
+function toggle(checked, on){ return h("label", {class: "tog"}, h("input", {type: "checkbox", checked, onchange: e => on(e.target.checked)}), h("i")); }
+const row = (title, sub, ctl) => h("div", {class: "line"}, h("div", {}, h("b", {}, title), sub ? h("small", {}, sub) : null), ctl);
+
+/* ---- المصادر ---- */
+let storeSel = null;
+PAGE_FN.src = function(){
+  const u = S.usage, pct = u.req ? Math.round(u.cached / u.req * 100) : 0;
+  const storesBox = h("div", {}, h("div", {class: "skel", style: "height:90px"}));
+  (async () => { try {
+    const st = (await api("stores")).stores;
+    if (!storeSel) storeSel = new Set(st.filter(s => s.on).map(s => s.id));
+    const grid = h("div", {class: "storegrid"}, st.map(s => h("label", {class: storeSel.has(s.id) ? "on" : ""},
+      h("input", {type: "checkbox", checked: storeSel.has(s.id), onchange: e => { e.target.checked ? storeSel.add(s.id) : storeSel.delete(s.id); e.target.parentElement.classList.toggle("on", e.target.checked); }}),
+      s.name, h("small", {}, s.trusted ? "موثوق" : "غير مضمون"))));
+    storesBox.replaceChildren(grid, h("div", {class: "acts", style: "margin-top:14px"},
+      h("button", {class: "btn pri", onclick: () => { if (!storeSel.size) return toast("اختار متجر واحد على الأقل", true); save({stores_on: [...storeSel]}, "اتحفظ. بيجيب العروض من المتاجر دي دلوقتي"); }}, "احفظ الاختيار"),
+      h("button", {class: "btn", onclick: () => { storeSel = null; save({stores_on: []}, "رجعنا للمتاجر الموثوقة"); }}, "رجّع الافتراضي (الموثوقة بس)")));
+  } catch (e){ storesBox.replaceChildren(h("p", {class: "muted"}, "قايمة المتاجر هتظهر بعد أول فحص للخصومات (محتاجة نت). " + e.message)); } })();
+
+  const url = h("input", {type: "url", placeholder: "https://example.com/feed.xml", style: "width:320px", dir: "ltr"}), nm = h("input", {type: "text", placeholder: "اسم (اختياري)", style: "width:170px"}),
+    kw = h("input", {type: "text", placeholder: "كلمات مفتاحية: free, 100%", style: "width:200px", dir: "ltr"});
+  const addFeed = async (o, btn) => { if (btn) btn.disabled = true; try { await api("feeds/add", o); toast("اتضاف وبيتفحص"); url.value = nm.value = kw.value = ""; refresh(true); } catch (e){ fail(e); } if (btn) btn.disabled = false; };
+  const F2 = S.feeds;
+  return wrap(
+    h("div", {class: "two"},
+      h("div", {class: "panel"}, h("h3", {}, "مصادر الفحص"), h("p", {class: "sub"}, "كل مصدر ليه ميعاده وكاشه. Epic بالذات بيتفحص عند لحظة انتهاء اللعبة الحالية بدل ما يتفحص كل شوية."),
+        Object.entries(S.sources).map(([k, s]) => h("div", {class: "line"}, h("div", {}, h("div", {class: "acts"}, h("i", {class: "dot " + (!s.enabled ? "" : s.ok === false ? "bad" : s.ok ? "ok" : "spin")}), h("b", {}, s.label)),
+          h("small", {}, !s.enabled ? "مقفول" : s.ok === false ? "فشل: " + (s.err || "") : s.ok ? "اتفحص " + ago(s.last) + "، الجاي " + inn(s.next) : "لسه ما اتفحصش")),
+          k === "wishlist" ? null : toggle(s.enabled, v => save({sources: {[k]: v}})))),
+        h("div", {class: "acts", style: "margin-top:14px"}, h("button", {class: "btn brand", onclick: () => api("check", {}).then(() => toast("بدأ الفحص")).catch(fail)}, ico("refresh", 17), "افحص الكل دلوقتي"),
+          h("button", {class: "btn", onclick: async e => { e.currentTarget.disabled = true; try { const r = await api("diagnose"); modal(h("h3", {}, "فحص الاتصال"), h("div", {class: "health"}, r.rows.map(x => h("div", {class: "hp"}, h("i", {class: "dot " + (x.ok ? "ok" : "bad")}), h("b", {}, x.name), h("span", {class: "muted"}, x.detail))))); } catch (er){ fail(er); } e.currentTarget.disabled = false; }}, "افحص الاتصال بالمواقع"))),
+      h("div", {class: "panel"}, h("h3", {}, "استهلاك الشبكة"), h("p", {class: "sub"}, "العدّاد ده حقيقي: بيحسب كل طلب البرنامج بعته. الكاش (ETag) بيخلي أغلب الطلبات ترجع فاضية تقريباً."),
+        h("div", {class: "stats"}, h("div", {}, h("small", {}, "طلبات النهارده"), h("b", {}, u.req)), h("div", {}, h("small", {}, "اتحمّل"), h("b", {}, bytes(u.bytes))), h("div", {}, h("small", {}, "من الكاش"), h("b", {}, pct + "%")), h("div", {}, h("small", {}, "فشلت"), h("b", {}, u.fail))),
+        h("p", {class: "muted", style: "margin-top:12px;font-size:14px"}, "الإجمالي من أول ما بدأ العدّاد: " + u.total_req + " طلب، " + bytes(u.total_bytes) + ". وضع الفحص الحالي: " + ({eco: "توفير", normal: "متوازن", fast: "سريع"}[S.settings.mode]) + " (بتغيّره من الإعدادات)."))),
+    h("div", {class: "panel"}, h("h3", {}, "متاجر الخصومات"), h("p", {class: "sub"}, "اختار المتاجر اللي عايز البرنامج يجيب منها العروض. الموثوقة (متاجر رسمية أو شركاء معروفين) هي الافتراضي. المتاجر الغير مضمونة بتبيع مفاتيح من موزعين، فاختارها على مسؤوليتك."), storesBox),
+    h("div", {class: "panel"}, h("h3", {}, "مصادر RSS خاصة بيك"), h("p", {class: "sub"}, "أي موقع أو مجتمع بيطلّع Feed (مدونات المتاجر، Reddit، …). البرنامج بيتابعه ويبلّغك بالجديد اللي فيه كلماتك المفتاحية بس. أول مرة بيسجّل الموجود من غير إشعارات."),
+      F2.config.length ? F2.config.map(f => h("div", {class: "line"}, h("div", {}, h("div", {class: "acts"}, h("i", {class: "dot " + (!f.status ? "spin" : f.status.ok ? "ok" : "bad")}), h("b", {}, h("bdi", {}, f.name))),
+        h("small", {dir: "ltr", style: "text-align:start"}, f.url, f.keywords ? "  [" + f.keywords + "]" : ""), f.status && !f.status.ok ? h("small", {class: "fit-no"}, f.status.err) : null),
+        h("button", {class: "btn ic danger", "aria-label": "حذف", onclick: () => api("feeds/remove", {url: f.url}).then(() => refresh(true))}, ico("trash", 16)))) : h("p", {class: "muted"}, "مفيش مصادر لسه."),
+      h("div", {class: "form"}, url, nm, kw, h("button", {class: "btn pri", onclick: e => addFeed({url: url.value.trim(), name: nm.value.trim(), keywords: kw.value}, e.currentTarget)}, ico("plus", 17), "أضف")),
+      h("div", {class: "chips"}, h("span", {class: "muted"}, "اقتراحات سريعة:"), F2.presets.filter(p => !F2.config.some(f => f.url === p.url)).map(p => h("button", {class: "chip", onclick: () => addFeed(p)}, p.name))),
+      h("div", {class: "note"}, ico("info", 18), "الاقتراحات دي مجتمعات مستخدمين (مش مصادر رسمية)، فالعروض فيها محتاجة تتأكد منها قبل ما تدفع."),
+      F2.items.length ? h("div", {style: "margin-top:16px"}, h("b", {}, "آخر الأخبار"), F2.items.slice(0, 15).filter(i => match(i.title)).map(i => h("div", {class: "feedrow"},
+        h("a", {href: "#", onclick: e => { e.preventDefault(); if (i.url) openUrl(i.url); }}, h("bdi", {}, i.title)), h("span", {class: "badge"}, i.feed), i.ts ? h("small", {class: "muted"}, ago(i.ts)) : null))) : null));
+};
+
+/* ---- الحسابات والإشعارات ---- */
+let ownedLoaded = null;
+PAGE_FN.acc = function(){
+  const st = S.steam, s = S.settings;
+  const url = h("input", {type: "text", placeholder: "رابط بروفايل Steam أو الـ ID", style: "width:290px", dir: "ltr"}), key = h("input", {type: "password", placeholder: "Steam API Key (اختياري)", style: "width:230px", dir: "ltr"});
+  const steamPanel = h("div", {class: "panel"}, h("h3", {}, "Steam"),
+    st.linked ? [h("p", {class: "sub"}, "مربوط بحساب ", h("b", {}, h("bdi", {}, st.name || st.id)), ". اتزامنت ", ago(st.last_sync), "، ومعاك ", h("b", {}, st.owned), " لعبة. الأمنيات بتتستورد والألعاب اللي معاك بتتخفي."),
+      h("div", {class: "acts"}, h("button", {class: "btn brand", disabled: st.syncing, onclick: () => api("steam/sync", {}).then(() => { toast("بيزامن في الخلفية…"); refresh(true); }).catch(fail)}, ico("refresh", 17), st.syncing ? "بيزامن…" : "زامن دلوقتي"),
+        h("button", {class: "btn danger", onclick: () => api("steam/unlink", {}).then(() => refresh(true))}, "فك الربط")),
+      h("div", {class: "note"}, ico("info", 18), "الأمنيات والمكتبة لازم يكونوا Public في إعدادات الخصوصية على Steam.")] :
+    [h("p", {class: "sub"}, "تسجيل الدخول بيتم على موقع Steam الرسمي، والبرنامج مبيشوفش الباسورد أبداً. بياخد الـ ID العام بس."),
+      h("button", {class: "btn pri", onclick: () => api("steam/login", {}).then(() => toast("افتحنالك Steam في المتصفح، سجّل دخول وارجع هنا")).catch(fail)}, ico("game", 18), "سجّل دخول بـ Steam"),
+      h("details", {style: "margin-top:14px"}, h("summary", {style: "cursor:pointer;color:var(--brand);font-weight:700"}, "أو اربط يدوي"),
+        h("div", {class: "form"}, url, key, h("button", {class: "btn brand", onclick: () => api("steam/manual", {text: url.value, key: key.value}).then(r => { toast("اتربط: " + r.name); refresh(true); }).catch(fail)}, "ربط")))]);
+
+  const ta = h("textarea", {placeholder: "Hades II\nThe Witcher 3\nCyberpunk 2077", dir: "ltr", style: "text-align:left"});
+  const cnt = h("small", {class: "muted"}, S.owned_titles_n + " لعبة محفوظة");
+  if (ownedLoaded === null){ api("owned").then(r => { ownedLoaded = r.titles; ta.value = r.titles.join("\n"); }).catch(() => {}); } else ta.value = ownedLoaded.join("\n");
+  const ownedPanel = h("div", {class: "panel"}, h("h3", {}, "ألعابي في Epic و GOG والمتاجر التانية"),
+    h("p", {class: "sub"}, "اكتب أسماء الألعاب اللي معاك (اسم في كل سطر). بتتخفي من العروض والمجانيات وبتبطّل التذكيرات بتاعتها. أي لعبة تضغط عليها \"خدتها\" بتتضاف هنا لوحدها."),
+    ta, h("div", {class: "acts", style: "margin-top:10px"}, h("button", {class: "btn pri", onclick: () => api("owned/set", {titles: ta.value.split("\n")}).then(r => { ownedLoaded = ta.value.split("\n").filter(x => x.trim()); cnt.textContent = r.n + " لعبة محفوظة"; toast("اتحفظ"); refresh(true); }).catch(fail)}, "احفظ القايمة"), cnt),
+    h("div", {class: "note"}, ico("info", 18), "ليه مفيش تسجيل دخول لـ Epic و GOG؟ لأنهم مفيهمش واجهة رسمية للأدوات الخارجية، والحل الوحيد هيبقى تدخل الباسورد في برنامج غريب أو تستخدم طرق غير مسموحة بتعرّض حسابك للحظر. ده خط أحمر. القايمة اليدوية آمنة 100%."));
+
+  const dis = h("input", {type: "password", placeholder: "https://discord.com/api/webhooks/…", style: "width:100%", dir: "ltr"}), tgT = h("input", {type: "password", placeholder: "123456789:AA…", style: "width:260px", dir: "ltr"}),
+    tgC = h("input", {type: "text", placeholder: "Chat ID", value: s.telegram_chat || "", style: "width:160px", dir: "ltr"});
+  const test = ch => async e => { const b = e.currentTarget; b.disabled = true; try { const r = await api("notify/test", {channel: ch}); toast(r.message, !r.ok); } catch (er){ fail(er); } b.disabled = false; };
+  const detect = async e => {
+    const b = e.currentTarget; b.disabled = true;
+    try {
+      const r = await api("telegram/detect", {token: tgT.value.trim()});
+      if (r.chats.length === 1){ tgC.value = r.chats[0].id; toast("لقيت: " + (r.chats[0].name || r.chats[0].id)); }
+      else { const m = modal(h("h3", {}, "اختار المحادثة"), r.chats.map(c => h("button", {class: "btn", onclick: () => { tgC.value = c.id; m.remove(); }}, (c.name || "بدون اسم") + "  (" + c.id + ")"))); }
+    } catch (er){ fail(er); } b.disabled = false;
+  };
+  const chan = h("div", {class: "panel"}, h("h3", {}, "قنوات الإشعار"), h("p", {class: "sub"}, "إشعارات ويندوز دايماً شغّالة. زوّد ديسكورد أو تيليجرام عشان توصلك على الموبايل."),
+    row("إشعارات البرنامج", "تظهر في ويندوز", h("div", {class: "acts"}, h("button", {class: "btn sm", onclick: test("toast")}, "جرّب"), toggle(s.notify, v => save({notify: v})))),
+    row("ألعاب مجانية جديدة", null, toggle(s.notify_free, v => save({notify_free: v}))), row("خصومات كبيرة", "من " + s.min_discount_alert + "% أو أقل سعر تاريخي", toggle(s.notify_deals, v => save({notify_deals: v}))),
+    row("أمنياتك", null, toggle(s.notify_wishlist, v => save({notify_wishlist: v}))),
+    h("div", {style: "margin-top:16px"}, h("b", {}, "Discord Webhook"), h("div", {class: "form"}, dis, h("button", {class: "btn brand", onclick: () => save({discord: dis.value.trim()}, "اتحفظ")}, "احفظ"), s.has_discord ? h("button", {class: "btn", onclick: test("discord")}, "جرّب") : null),
+      s.has_discord ? h("small", {class: "muted"}, "مربوط. سيب الخانة فاضية واحفظ لو عايز تمسحه.") : null),
+    h("div", {style: "margin-top:16px"}, h("b", {}, "Telegram"), h("p", {class: "sub", style: "margin:4px 0"}, "اعمل بوت من @BotFather وحط التوكن، وابعتله أي رسالة، وبعدين اضغط \"اكتشف\" وهيجيب الـ Chat ID لوحده."),
+      h("div", {class: "form"}, tgT, h("button", {class: "btn", onclick: detect}, "اكتشف Chat ID"), tgC, h("button", {class: "btn brand", onclick: () => save({telegram: {token: tgT.value.trim() || undefined, chat: tgC.value.trim()}}, "اتحفظ")}, "احفظ"),
+        s.has_telegram ? h("button", {class: "btn", onclick: test("telegram")}, "جرّب") : null), s.has_telegram ? h("small", {class: "muted"}, "التوكن محفوظ (مخفي).") : null));
+  return wrap(h("div", {class: "two"}, h("div", {}, steamPanel, ownedPanel), chan));
+};
+
+/* ---- الإعدادات ---- */
+PAGE_FN.set = function(){
+  const s = S.settings, q = s.quiet, f = h("input", {type: "time", value: q.from}), t = h("input", {type: "time", value: q.to}), qOn = h("input", {type: "checkbox", checked: q.on});
+  const rate = h("input", {type: "number", min: 0, step: "0.01", value: s.egp_rate || "", placeholder: "مثال: 50", style: "width:100px", dir: "ltr"});
+  const thr = h("input", {type: "number", min: 30, max: 95, value: s.min_discount_alert, style: "width:80px", dir: "ltr"});
+  const segm = (opts, cur, on) => h("div", {class: "seg"}, opts.map(([k, t2]) => h("button", {class: cur === k ? "on" : "", onclick: () => on(k)}, t2)));
+  return wrap(h("div", {class: "two"},
+    h("div", {}, h("div", {class: "panel"}, h("h3", {}, "المظهر والعملة"),
+      row("المظهر", null, segm([["auto", "تلقائي"], ["light", "فاتح"], ["dark", "داكن"]], s.theme, k => save({theme: k}))),
+      row("سعر الدولار بالجنيه", "لو كتبته، الأسعار بتظهر بالجنيه تقريباً جنب الدولار. سيبه فاضي لو مش عايز.",
+        h("div", {class: "acts"}, rate, h("button", {class: "btn sm brand", onclick: () => save({egp_rate: rate.value || 0})}, "احفظ")))),
+      h("div", {class: "panel"}, h("h3", {}, "الفحص والاستهلاك"),
+        row("وضع الفحص", "توفير بيضاعف الفواصل، سريع بينصّفها", segm([["eco", "توفير"], ["normal", "متوازن"], ["fast", "سريع"]], s.mode, k => save({mode: k}))),
+        row("تذكير قبل انتهاء المجاني", "لو لسه مخدتهاش، بيبلّغك قبل ما تخلص بالوقت ده (0 = بدون)",
+          h("select", {onchange: e => save({remind_hours: Number(e.target.value)})}, [[0, "بدون"], [2, "ساعتين"], [6, "6 ساعات"], [12, "12 ساعة"], [24, "يوم"]].map(([v, l]) => h("option", {value: v, selected: s.remind_hours === v}, l)))),
+        row("الإشعار بالخصومات من", "الخصم الأدنى اللي يستاهل إشعار", h("div", {class: "acts"}, thr, "%", h("button", {class: "btn sm brand", onclick: () => save({min_discount_alert: thr.value})}, "احفظ")))),
+      h("div", {class: "panel"}, h("h3", {}, "ساعات الهدوء"), h("p", {class: "sub"}, "في الوقت ده الإشعارات بتتجمّع وبتوصلك مرة واحدة بعد ما يخلص."),
+        h("div", {class: "form", style: "align-items:center"}, h("label", {class: "acts"}, qOn, "شغّل"), "من", f, "إلى", t,
+          h("button", {class: "btn brand", onclick: () => save({quiet: {on: qOn.checked, from: f.value, to: t.value}})}, "احفظ")),
+        S.quiet_now ? h("div", {class: "note"}, ico("clock", 18), "دلوقتي ساعات هدوء. محجوز " + S.held + " إشعار.") : null)),
+    h("div", {}, h("div", {class: "panel"}, h("h3", {}, "النظام"),
+      S.windows ? row("تشغيل مع الويندوز", "بيشتغل في الخلفية بحجم صغير", toggle(S.autostart, v => api("autostart", {on: v}).then(() => refresh(true)).catch(fail))) : null,
+      row("ملف السجل", "لو حصلت مشكلة", h("button", {class: "btn sm", onclick: async () => { try { modal(h("h3", {}, "السجل"), h("pre", {class: "log"}, (await api("log")).text)); } catch (e){ fail(e); } }}, "افتح")),
+      row("قفل البرنامج", "بيوقف الفحص في الخلفية", h("button", {class: "btn sm danger", onclick: () => { api("quit", {}).catch(() => {}); document.body.replaceChildren(h("p", {style: "padding:40px"}, "اتقفل. تقدر تقفل التاب.")); }}, "اقفل"))),
+      h("div", {class: "panel"}, h("h3", {}, "عن البرنامج"), h("p", {class: "sub"}, "صايد الفرصة، إصدار " + S.version + ". بيشتغل على جهازك بس: مفيش حساب ولا سيرفر ولا بيانات بتتبعت لأي حد."),
+        h("button", {class: "btn", onclick: () => openUrl("https://discord.gg/G2mC7qGNpk")}, "سيرفر الدعم على Discord")))));
+};
+
+/* ============ تشغيل ============ */
+function tick(){
+  document.querySelectorAll("[data-end]").forEach(e => { e.textContent = left(+e.dataset.end); });
+  document.querySelectorAll("[data-clock]").forEach(c => {
+    const p = parts(+c.dataset.clock), v = {d: p.d, h: p.h, m: p.m, s: p.s};
+    c.querySelectorAll("[data-u]").forEach(b => { b.textContent = String(v[b.dataset.u]).padStart(2, "0"); });
+  });
+}
+$("#checkBtn").append(ico("refresh", 19));
+$(".search").append(ico("search", 18));
+$("#setBtn").append(ico("sliders", 19));
+$("#checkBtn").onclick = e => {
+  const b = e.currentTarget; b.disabled = true; setTimeout(() => b.disabled = false, 4000);
+  api("check", {}).then(() => { toast("بدأ الفحص دلوقتي"); setTimeout(() => refresh(true), 3500); }).catch(fail);
+};
+$("#setBtn").onclick = () => { page = "set"; buildNav(); render(); $("#view").scrollTop = 0; };
+$("#themeBtn").onclick = () => {
+  const dark = S.settings.theme === "dark" || (S.settings.theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+  save({theme: dark ? "light" : "dark"}, "اتغيّر المظهر");
+};
+$("#q").addEventListener("input", e => { Q = e.target.value.trim().toLowerCase(); F.limit = 20; if (S && page !== "hist"){ const keep = e.target.selectionStart; render(); e.target.focus(); e.target.setSelectionRange(keep, keep); } });
+document.addEventListener("keydown", e => { if (e.key === "/" && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){ e.preventDefault(); $("#q").focus(); } });
+document.addEventListener("focusout", () => setTimeout(() => { if (dirty && !typing()) render(); }, 150));
+$("#view").replaceChildren(h("div", {class: "page"}, skeleton()));
+refresh(true);
+setInterval(() => { if (!document.hidden) refresh(false); }, 4000);
+setInterval(() => { if (!document.hidden) tick(); }, 1000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden){ refresh(true); tick(); } });
+</script>
+</body>
+</html>
